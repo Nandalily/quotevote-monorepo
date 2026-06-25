@@ -29,6 +29,9 @@ import ChatMenu from '../Chat/ChatMenu'
 import AdminIconButton from '../CustomButtons/AdminIconButton'
 import { SET_SELECTED_PAGE } from 'store/ui'
 import { useMobileDetection } from '../../utils/display'
+import { toggleAnonymousVotes } from 'store/anonymousVoteSlice'
+import FormControlLabel from '@material-ui/core/FormControlLabel'
+import Switch from '@material-ui/core/Switch'
 
 const useStyles = makeStyles((theme) => ({
   appBar: {
@@ -216,6 +219,11 @@ const useStyles = makeStyles((theme) => ({
     width: '100%',
     padding: theme.spacing(1, 0),
   },
+  toggleLabel: {
+    color: theme.palette.mode === 'dark' ? '#ffffff' : '#0A2342',
+    fontSize: '0.8rem',
+    fontWeight: 500,
+  },
 }))
 
 function MainNavBar(props) {
@@ -223,6 +231,9 @@ function MainNavBar(props) {
   const avatar = useSelector((state) => state.user.data.avatar)
   const name = useSelector((state) => state.user.data.name)
   const loggedIn = useSelector((state) => !!state.user.data._id)
+
+   const showAnonymousVotes = useSelector((state) => state.anonymousVote.showAnonymousVotes)
+
   const [open, setOpen] = React.useState(false)
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const dispatch = useDispatch()
@@ -245,6 +256,7 @@ function MainNavBar(props) {
     dispatch(SET_SELECTED_PAGE(0))
   }
 
+ 
   const toggleDrawer = () => setDrawerOpen((prev) => !prev)
   const closeDrawer = () => setDrawerOpen(false)
 
@@ -316,6 +328,21 @@ function MainNavBar(props) {
           {loggedIn && (
             <Hidden smDown>
               <Box className={classes.desktopActions}>
+              <FormControlLabel
+                  control={
+                    <Switch
+                      checked={showAnonymousVotes}
+                      onChange={() => dispatch(toggleAnonymousVotes())}
+                      size="small"
+                      color="default"
+                    />
+                  }
+                  label={
+                    <Typography variant="caption" className={classes.toggleLabel}>
+                      Show anonymous votes
+                    </Typography>
+                  }
+                />
                 <Button
                   className={classes.createQuoteButton}
                   onClick={() => {
@@ -426,6 +453,24 @@ function MainNavBar(props) {
               >
                 Login
               </Button>
+            </ListItem>
+
+            <ListItem disableGutters>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={showAnonymousVotes}
+                    onChange={() => dispatch(toggleAnonymousVotes())}
+                    size="small"
+                    color="default"
+                  />
+                }
+                label={
+                  <Typography variant="caption" className={classes.toggleLabel}>
+                    Show anonymous votes
+                  </Typography>
+                }
+              />
             </ListItem>
 
             <Divider className={classes.divider} />

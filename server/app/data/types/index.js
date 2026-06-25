@@ -25,3 +25,4 @@ export * from './DeletedMessage';
 export * from './Presence';
 export * from './Roster';
 export * from './TypingIndicator';
+export * from './AnonymousVote';

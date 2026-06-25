@@ -21,6 +21,10 @@ import LikeIcon from '../../assets/svg/Like.jsx'
 import CommentIcon from '../../assets/svg/Comment.jsx'
 import QuoteIcon from '../../assets/svg/Quote.jsx'
 
+import { useMutation } from '@apollo/client'
+import { CAST_ANONYMOUS_VOTE } from '../../graphql/mutations'
+import { getSessionId } from '../../utils/anonymousSession'
+
 const useStyles = makeStyles((theme) => ({
   root: {
     display: 'flex',
@@ -68,6 +72,9 @@ const VotingPopup = ({
 }) => {
   const classes = useStyles()
   const { user } = useSelector((state) => state)
+  const isLoggedIn = !!(user && user._id)
+  const [castAnonymousVote] = useMutation(CAST_ANONYMOUS_VOTE)
+
   const [expand, setExpand] = useState({ open: false, type: '' })
   const [comment, setComment] = useState('')
   const [checkWindowWidth, setCheckWindowWidth] = useState(true)
@@ -105,15 +112,38 @@ const VotingPopup = ({
       showDownvoteTooltip = true
     }
   }
-  const handleVote = (tags) => {
-    if (hasVoted) {
-      return // Don't allow voting if user has already voted
+  // const handleVote = (tags) => {
+  //   if (hasVoted) {
+  //     return // Don't allow voting if user has already voted
+  //   }
+  //   onVote({ type: expand.type, tags })
+  //   setExpand({ open: false, type: '' })
+  // }
+
+  const handleVote = async (tags) => {
+    if (!isLoggedIn) {
+      // Anonymous vote — value 1 for up, -1 for down
+      await castAnonymousVote({
+        variables: {
+          targetId: props.postId,
+          targetType: 'post',
+          value: expand.type === 'up' ? 1 : -1,
+          sessionId: getSessionId(),
+        },
+      })
+      setExpand({ open: false, type: '' })
+      return
     }
+    if (hasVoted) return
     onVote({ type: expand.type, tags })
     setExpand({ open: false, type: '' })
   }
 
   const handleAddComment = () => {
+    if (!isLoggedIn) {
+      alert('Create an account to post or comment.')
+      return
+    }
     const withQuote = !isEmpty(selectedText.text)
     onAddComment(comment, withQuote)
     /* setTimeout(() => { this.setState({ isCommenting: false })}, 500) */
@@ -121,7 +151,12 @@ const VotingPopup = ({
     setExpand({ open: false, type: '' })
   }
 
+
   const handleAddQuote = () => {
+    if (!isLoggedIn) {
+      alert('Create an account to post or comment.')
+      return
+    }
     onAddQuote()
     setExpand({ open: false, type: '' })
   }
@@ -170,7 +205,8 @@ const VotingPopup = ({
             {hasVoted ? (
               <Tooltip title={`You have already ${userVoteType === 'up' ? 'upvoted' : 'downvoted'} this post`} placement="bottom" arrow>
                 <span>
-                  <IconButton disabled>
+         
+    onAddQuote()         <IconButton disabled>
                     <SvgIcon
                       component={LikeIcon}
                       fontSize="large"

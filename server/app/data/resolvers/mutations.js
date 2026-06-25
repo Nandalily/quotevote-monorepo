@@ -11,6 +11,7 @@ import * as notificationMutations from './mutations/notification';
 import * as presenceMutations from './mutations/presence';
 import * as rosterMutations from './mutations/roster';
 import * as typingMutations from './mutations/typing';
+import * as anonymousVoteMutations from './mutations/anonymousVote';
 
 // eslint-disable-next-line camelcase,import/prefer-default-export
 export const resolver_mutations = function () {
@@ -33,6 +34,8 @@ export const resolver_mutations = function () {
     // Votes mutations
     addVote: voteMutations.addVote(),
     deleteVote: voteMutations.deleteVote(),
+    // Anonymous vote mutations
+    castAnonymousVote: anonymousVoteMutations.castAnonymousVote(),
 
     // Comment mutations
     addComment: commentMutations.addComment(),
