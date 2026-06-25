@@ -95,4 +95,7 @@ type Query {
 
   " Search creators by name "
   searchCreator(text: String!): [Creator]
+
+  " Get anonymous vote count for a post or comment "
+  anonymousVoteCount(targetId: String!, targetType: String!): Int
 }`;

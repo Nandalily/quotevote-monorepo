@@ -24,6 +24,8 @@ import gql from 'graphql-tag'
 import { tokenValidator } from 'store/user'
 import { useState, useMemo } from 'react'
 import useGuestGuard from '../../utils/useGuestGuard'
+import { useQuery } from '@apollo/react-hooks'  // already exists
+import { GET_ANONYMOUS_VOTE_COUNT } from '../../graphql/query'  // add this
 
 const GET_GROUP = gql`
   query getGroup($groupId: String!) {
@@ -310,6 +312,7 @@ function PostCard(props) {
   const dispatch = useDispatch()
   const history = useHistory()
   const user = useSelector((state) => state.user.data)
+  const showAnonymousVotes = useSelector((state) => state.anonymousVote.showAnonymousVotes)
   const classes = useStyles(props)
   const { width } = props
   
@@ -395,6 +398,15 @@ return {
     fetchPolicy: 'cache-first', // Use cache if available
   })
 
+  const { data: anonVoteData } = useQuery(GET_ANONYMOUS_VOTE_COUNT, {
+    variables: { targetId: _id, targetType: 'post' },
+    fetchPolicy: 'cache-and-network',
+  })
+
+  const anonVotes = showAnonymousVotes ? (anonVoteData?.anonymousVoteCount || 0) : 0
+  const anonUpvotes = anonVotes > 0 ? anonVotes : 0
+  const anonDownvotes = anonVotes < 0 ? Math.abs(anonVotes) : 0
+
   // Debug logging removed
 
   const handleCardClick = () => {
@@ -419,19 +431,22 @@ return {
     >
       <CardContent className={classes.cardBodyStyle}>
         <div className={classes.voteCounts}>
+       
           <div className={classes.voteSection}>
             <div className={classes.voteItem}>
               <ArrowUpwardIcon
                 className={classNames(classes.voteIcon, classes.upvoteIcon)}
               />
-              <Typography className={classes.voteNumber}>{approvedBy?.length}</Typography>
+              <Typography className={classes.voteNumber}>
+                {(approvedBy?.length || 0) + anonUpvotes}
+              </Typography>
             </div>
             <div className={classes.voteItem}>
               <ArrowDownwardIcon
                 className={classNames(classes.voteIcon, classes.downvoteIcon)}
               />
               <Typography className={classes.voteNumber}>
-                {rejectedBy?.length}
+                {(rejectedBy?.length || 0) + anonDownvotes}
               </Typography>
             </div>
           </div>

@@ -885,3 +885,8 @@ export const GET_TYPING_USERS = gql`
     }
   }
 `
+export const GET_ANONYMOUS_VOTE_COUNT = gql`
+  query anonymousVoteCount($targetId: String!, $targetType: String!) {
+    anonymousVoteCount(targetId: $targetId, targetType: $targetType)
+  }
+`

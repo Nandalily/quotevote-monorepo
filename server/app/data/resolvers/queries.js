@@ -8,6 +8,7 @@ import * as presenceQuery from './queries/presence';
 import * as typingQuery from './queries/typing';
 import * as contentQuery from './queries/content';
 import * as creatorQuery from './queries/creator';
+import * as anonymousVoteQuery from './queries/anonymousVote';
 
 export const resolver_query = function () {
   return {
@@ -49,5 +50,10 @@ export const resolver_query = function () {
     // Search
     searchContent: contentQuery.searchContent(),
     searchCreator: creatorQuery.searchCreator(),
+
+    // Anonymous vote queries
+    anonymousVoteCount: anonymousVoteQuery.anonymousVoteCount(),
+
+
   };
 };

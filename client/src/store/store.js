@@ -8,11 +8,14 @@ import uiReducer, { uiInitialState } from 'store/ui'
 import chatReducer from 'store/chat'
 import filterReducer from 'store/filter'
 
+import anonymousVoteReducer from 'store/anonymousVoteSlice'
+
 const rootReducer = combineReducers({
   user: userReducer,
   ui: uiReducer,
   chat: chatReducer,
   filter: filterReducer,
+  anonymousVote: anonymousVoteReducer,
 })
 
 const persistConfig = {

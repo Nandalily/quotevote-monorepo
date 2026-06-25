@@ -151,4 +151,7 @@ export const Mutation = `type Mutation {
   # Mutation for updating typing status
     updateTyping(typing: TypingInput!): TypingResponse
 
+
+    # Mutation for casting an anonymous vote on a post or comment
+    castAnonymousVote(targetId: String!, targetType: String!, value: Int!, sessionId: String!): AnonymousVoteResult
 }`;

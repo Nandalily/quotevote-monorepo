@@ -458,3 +458,23 @@ export const UPDATE_TYPING = gql`
     }
   }
 `
+
+export const CAST_ANONYMOUS_VOTE = gql`
+  mutation castAnonymousVote(
+    $targetId: String!
+    $targetType: String!
+    $value: Int!
+    $sessionId: String!
+  ) {
+    castAnonymousVote(
+      targetId: $targetId
+      targetType: $targetType
+      value: $value
+      sessionId: $sessionId
+    ) {
+      success
+      message
+      newTotal
+    }
+  }
+`
